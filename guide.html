@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>使い方ガイド｜オフ会 学び要約AI｜HEALTH ARCHI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style> body { font-family: 'Noto Sans JP','Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif; font-size:18px; line-height:1.6; } </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#1B2B4B]">
+
+  <header class="bg-[#1B2B4B] text-white px-4 py-3 flex justify-between items-center shadow-md">
+    <span class="font-bold text-lg tracking-wide">HEALTH <span class="text-[#F08300]">ARCHI</span><span class="text-slate-300 text-sm">｜使い方ガイド</span></span>
+    <a href="index.html" class="border border-white/40 hover:bg-white/10 text-white text-sm font-medium px-3 rounded whitespace-nowrap" style="min-height:44px;display:flex;align-items:center;">🏠 ツール本体へ戻る</a>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-5 py-8">
+    <h1 class="text-2xl font-bold mb-2">オフ会 学び要約AI の使い方</h1>
+    <p class="text-base text-slate-600 mb-8">オフ会・交流会の会話をパソコンが自動で聞き取り、終わったら「今日の学び」をAIがまとめてくれるツールです。無料・登録不要（ご自身のAPIキーのみ必要）。</p>
+
+    <section class="mb-8">
+      <h2 class="text-lg font-bold border-l-4 border-[#F08300] pl-2 mb-3">このツールでできること</h2>
+      <ul class="list-disc pl-6 space-y-1">
+        <li>会話をリアルタイムで文字起こし（画面に流れます）</li>
+        <li>終わったらボタン1つで「今日の学び」をAIが要約</li>
+        <li>要約をコピーして、オフ会の案内やチャットにそのまま貼り付け</li>
+      </ul>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-lg font-bold border-l-4 border-[#F08300] pl-2 mb-3">使い方（4ステップ）</h2>
+      <ol class="space-y-4">
+        <li class="bg-white border-2 border-slate-200 rounded p-4"><span class="font-bold text-[#C85400]">STEP 1</span><br>ご自身のAnthropic APIキーを入力欄に貼り付けます（下記「APIキーの取得方法」参照）。この端末のブラウザにのみ保存され、他には送信されません。</li>
+        <li class="bg-white border-2 border-slate-200 rounded p-4"><span class="font-bold text-[#C85400]">STEP 2</span><br>「🎙️ 録音を開始」を押し、マイクの利用を許可します。パソコンをオフ会の会話が聞こえる位置に置いたまま、いつも通り進行してください。</li>
+        <li class="bg-white border-2 border-slate-200 rounded p-4"><span class="font-bold text-[#C85400]">STEP 3</span><br>オフ会が終わったら「⏸ 録音を停止」→「✨ 学びをまとめる」を押します。数秒〜十数秒で「今日の学び」が表示されます。</li>
+        <li class="bg-white border-2 border-slate-200 rounded p-4"><span class="font-bold text-[#C85400]">STEP 4</span><br>「📋 コピーする」を押して、オフ会の案内やチャットに貼り付けてください。</li>
+      </ol>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-lg font-bold border-l-4 border-[#F08300] pl-2 mb-3">APIキーの取得方法（初回のみ）</h2>
+      <ol class="list-decimal pl-6 space-y-1">
+        <li><a href="https://console.anthropic.com/" target="_blank" rel="noopener" class="underline text-[#1B2B4B] font-bold">console.anthropic.com</a> にアクセスしてアカウントを作成</li>
+        <li>「API Keys」から新しいキーを作成（sk-ant- から始まる文字列）</li>
+        <li>作成したキーをこのツールの入力欄に貼り付け</li>
+        <li>少額のクレジット（数百円程度）をチャージすると使えます。1回の要約は数円程度です</li>
+      </ol>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-lg font-bold border-l-4 border-[#F08300] pl-2 mb-3">知っておいてほしいこと（正直に）</h2>
+      <ul class="list-disc pl-6 space-y-1">
+        <li>大人数が同時に話す・雑談が盛り上がる場面では、聞き取り精度が落ちます。「完璧な議事録」ではなく「学びの拾い漏れを減らすお守り」としてお使いください</li>
+        <li>対応ブラウザは<b>パソコンのChrome推奨</b>です。それ以外のブラウザでは動かない場合があります</li>
+        <li>録音データ・文字起こしはページを閉じると消えます（保存されません）。要約は必ず「テキストで保存」しておいてください</li>
+        <li>音声認識はブラウザ標準機能を使用（Google等のサーバーを経由する場合あり）。要約作成時のみ、入力したご自身のAPIキーでAnthropic社に文字起こし内容を送信します。HEALTH ARCHIのサーバーは一切経由しません</li>
+      </ul>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-lg font-bold border-l-4 border-[#F08300] pl-2 mb-3">うまくいかない時は</h2>
+      <ul class="list-disc pl-6 space-y-1">
+        <li>マイクが反応しない → ブラウザのアドレスバー付近のマイクアイコンから許可設定を確認</li>
+        <li>「APIキーが正しくない」と出る → console.anthropic.comでキーとクレジット残高を確認</li>
+        <li>録音が途中で止まる → 自動で再開しますが、止まったままの場合は「録音を停止」→「録音を開始」を押し直してください</li>
+      </ul>
+    </section>
+
+    <div class="text-center mt-10">
+      <a href="index.html" class="inline-block bg-[#C85400] hover:bg-[#A84500] text-white font-bold px-6 rounded-lg" style="min-height:56px;line-height:56px;">🏠 ツールを使ってみる</a>
+    </div>
+
+    <footer class="text-center text-sm text-slate-500 mt-12">
+      HEALTH ARCHI（<a href="https://healtharchi.com" class="underline">healtharchi.com</a>）
+    </footer>
+  </main>
+</body>
+</html>

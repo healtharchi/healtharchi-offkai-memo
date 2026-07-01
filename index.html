@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>オフ会 学び要約AI｜HEALTH ARCHI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'Noto Sans JP','Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif; font-size:18px; line-height:1.6; color:#1B2B4B; background:#F8FAFC; }
+  .blink { animation: blink 1.2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+</style>
+</head>
+<body>
+
+<header class="bg-[#1B2B4B] text-white px-4 py-3 flex justify-between items-center shadow-md">
+  <div class="flex items-center gap-2 min-w-0">
+    <span class="font-bold text-lg tracking-wide whitespace-nowrap">HEALTH <span class="text-[#F08300]">ARCHI</span></span>
+    <span class="text-slate-300 text-sm truncate">｜オフ会 学び要約AI</span>
+  </div>
+  <a href="guide.html" target="_blank" rel="noopener"
+     class="border border-white/40 hover:bg-white/10 text-white text-sm font-medium px-3 py-2 rounded whitespace-nowrap shrink-0" style="min-height:44px;display:flex;align-items:center;gap:4px;">
+    📖 使い方ガイド
+  </a>
+</header>
+
+<main class="max-w-2xl mx-auto px-4 py-6">
+
+  <!-- 空画面・説明 -->
+  <div class="bg-white border-2 border-slate-200 rounded-xl p-5 mb-6 text-center">
+    <div class="text-5xl mb-3" aria-hidden="true">🎙️</div>
+    <h1 class="text-xl font-bold mb-2">会話を聞いて、今日の学びを自動でまとめます</h1>
+    <p class="text-slate-600 text-base">①APIキーを入れる → ②録音を開始してオフ会を進める → ③終わったら「学びをまとめる」を押すだけ。</p>
+  </div>
+
+  <!-- ブラウザ非対応バナー -->
+  <div id="unsupported-banner" class="hidden bg-red-50 border-2 border-[#B91C1C] text-[#B91C1C] rounded-lg p-4 mb-6 font-bold">
+    ⚠️ お使いのブラウザは音声認識に対応していません。<br>パソコンのChromeで開き直してください。
+  </div>
+
+  <!-- ① APIキー -->
+  <section class="bg-white border-2 border-slate-200 rounded-xl p-4 mb-4">
+    <h2 class="text-base font-bold border-l-4 border-[#F08300] pl-2 mb-3">① 自分のAnthropic APIキーを入れる</h2>
+    <label for="api-key" class="block text-sm text-slate-600 mb-1">この端末のブラウザにのみ保存されます（HEALTH ARCHIには送信されません）</label>
+    <input id="api-key" type="password" inputmode="text" autocomplete="off" placeholder="sk-ant-..." class="w-full border-2 border-slate-300 rounded-lg px-3" style="min-height:48px;">
+    <div id="api-key-error" class="hidden items-center gap-1 text-[#B91C1C] font-bold mt-1">
+      <span aria-hidden="true">⚠️</span>
+      <span>APIキーを入れてください（お持ちでない場合は使い方ガイドをご覧ください）</span>
+    </div>
+    <details class="mt-2">
+      <summary class="text-sm text-[#1B2B4B] underline cursor-pointer">APIキーをまだ持っていない方</summary>
+      <p class="text-sm text-slate-600 mt-2">📖 使い方ガイドの「APIキーの取得方法」を参照してください。</p>
+    </details>
+  </section>
+
+  <!-- ② 録音 -->
+  <section class="bg-white border-2 border-slate-200 rounded-xl p-4 mb-4">
+    <h2 class="text-base font-bold border-l-4 border-[#F08300] pl-2 mb-3">② 録音を開始してオフ会を進める</h2>
+
+    <div class="flex items-center gap-3 mb-3">
+      <button id="btn-start" onclick="startRecording()" class="bg-[#C85400] hover:bg-[#A84500] text-white font-bold px-6 rounded-lg" style="min-height:56px;">🎙️ 録音を開始</button>
+      <button id="btn-stop" onclick="stopRecording()" class="hidden bg-[#1B2B4B] hover:opacity-90 text-white font-bold px-6 rounded-lg" style="min-height:56px;">⏸ 録音を停止</button>
+      <span id="rec-indicator" class="hidden items-center gap-2 text-[#B91C1C] font-bold">
+        <span class="blink" aria-hidden="true">●</span>録音中
+      </span>
+    </div>
+
+    <div id="mic-error" class="hidden items-center gap-1 text-[#B91C1C] font-bold mb-2">
+      <span aria-hidden="true">⚠️</span>
+      <span>マイクを使えませんでした。ブラウザのマイク許可設定を確認してください。</span>
+    </div>
+
+    <label class="block text-sm text-slate-600 mb-1">聞き取ったテキスト（誤認識が混ざっていて問題ありません）</label>
+    <div id="transcript-box" class="border-2 border-slate-300 rounded-lg p-3 h-40 overflow-y-auto text-base bg-slate-50 whitespace-pre-wrap"></div>
+    <span id="transcript-empty" class="text-slate-400 text-sm">ここに文字が流れます</span>
+
+    <div class="mt-2 text-right">
+      <a href="#" onclick="document.getElementById('confirm-clear').showModal();return false;" class="text-[#B91C1C] underline font-bold text-sm">🗑 文字起こしをクリア</a>
+    </div>
+  </section>
+
+  <!-- ③ 要約 -->
+  <section class="bg-white border-2 border-slate-200 rounded-xl p-4 mb-4">
+    <h2 class="text-base font-bold border-l-4 border-[#F08300] pl-2 mb-3">③ 終わったら学びをまとめる</h2>
+    <button id="btn-summarize" onclick="summarize()" class="bg-[#C85400] hover:bg-[#A84500] text-white font-bold px-6 rounded-lg" style="min-height:56px;">✨ 学びをまとめる</button>
+
+    <div id="summarize-loading" class="hidden text-slate-600 mt-3">要約を作っています…</div>
+    <div id="summarize-error" class="hidden items-center gap-1 text-[#B91C1C] font-bold mt-3">
+      <span aria-hidden="true">⚠️</span>
+      <span id="summarize-error-text"></span>
+    </div>
+
+    <div id="summary-result" class="hidden mt-4">
+      <div id="summary-text" class="border-2 border-slate-300 rounded-lg p-4 bg-slate-50 whitespace-pre-wrap text-base"></div>
+      <div class="flex gap-3 mt-3">
+        <button onclick="copySummary()" class="bg-[#1B2B4B] hover:opacity-90 text-white font-bold px-5 rounded-lg" style="min-height:48px;">📋 コピーする</button>
+        <button onclick="downloadSummary()" class="bg-white border-2 border-[#1B2B4B] text-[#1B2B4B] font-bold px-5 rounded-lg" style="min-height:48px;">⬇ テキストで保存</button>
+      </div>
+      <p id="copy-done" class="hidden text-sm text-slate-600 mt-2">✅ コピーしました。オフ会の案内やチャットに貼り付けてください。</p>
+    </div>
+  </section>
+
+  <p class="text-sm text-slate-500 mt-6">
+    音声認識にはブラウザ標準の機能を使用します（Google等のサーバーを経由する場合があります）。要約作成時のみ、入力したご自身のAPIキーでAnthropic社に文字起こし内容を送信します。HEALTH ARCHIのサーバーは一切経由しません。
+  </p>
+
+  <footer class="text-center text-sm text-slate-500 mt-10 pb-6">
+    HEALTH ARCHI（<a href="https://healtharchi.com" class="underline">healtharchi.com</a>）
+  </footer>
+</main>
+
+<!-- クリア確認モーダル -->
+<dialog id="confirm-clear" class="rounded-xl p-6 max-w-sm">
+  <h2 class="text-xl font-bold text-[#1B2B4B] mb-2">文字起こしを消してよいですか？</h2>
+  <p class="text-slate-600 mb-6">この操作は元に戻せません。要約前に消すと、それまでの会話は要約できなくなります。</p>
+  <div class="flex gap-3 justify-end">
+    <button autofocus onclick="document.getElementById('confirm-clear').close()" class="bg-white border-2 border-[#1B2B4B] text-[#1B2B4B] font-bold px-5 rounded-lg" style="min-height:48px;">キャンセル</button>
+    <button onclick="clearTranscript();document.getElementById('confirm-clear').close()" class="bg-[#B91C1C] hover:bg-red-800 text-white font-bold px-5 rounded-lg" style="min-height:48px;">🗑 消す</button>
+  </div>
+</dialog>
+
+<script>
+const SUMMARY_MODEL = 'claude-haiku-4-5-20251001';
+const SUMMARY_PROMPT_HEAD = `以下はオフ会（交流会）で交わされた会話の自動文字起こしです。ノイズや誤認識・意味の通らない断片が混ざっています。
+この内容から「今日の学び」を、日本語で次の3つの見出しごとに箇条書きで整理してください。
+
+①今日出た学び・気づき
+②印象に残った一言・エピソード
+③次回に活かせること
+
+ルール：
+・特定の個人名は出さず、内容中心にまとめる
+・誤認識で意味が通らない部分は無視してよい
+・箇条書きは各見出し2〜5個程度、簡潔に
+・学びが少ない/内容が薄い場合は「大きな学びは見つかりませんでした」と正直に書く
+
+文字起こし本文：
+---
+`;
+
+const API_KEY_STORAGE = 'offkai-memo-api-key';
+let recognition = null;
+let isRecording = false;
+let transcript = '';
+
+function $(id){ return document.getElementById(id); }
+
+function checkSupport() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    $('unsupported-banner').classList.remove('hidden');
+    $('btn-start').disabled = true;
+    $('btn-start').classList.add('opacity-50', 'cursor-not-allowed');
+    return null;
+  }
+  return SR;
+}
+
+function startRecording() {
+  const apiKey = $('api-key').value.trim();
+  if (!apiKey) {
+    $('api-key-error').classList.remove('hidden');
+    $('api-key-error').classList.add('flex');
+    $('api-key').focus();
+    return;
+  }
+  $('api-key-error').classList.add('hidden');
+
+  const SR = checkSupport();
+  if (!SR) return;
+
+  $('mic-error').classList.add('hidden');
+
+  recognition = new SR();
+  recognition.lang = 'ja-JP';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onresult = (event) => {
+    let interim = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const chunk = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        transcript += chunk + '\n';
+      } else {
+        interim += chunk;
+      }
+    }
+    renderTranscript(interim);
+  };
+
+  recognition.onerror = (event) => {
+    if (event.error === 'not-allowed' || event.error === 'audio-capture') {
+      $('mic-error').classList.remove('hidden');
+      $('mic-error').classList.add('flex');
+      stopRecording();
+    }
+    // no-speech 等は無視して継続（onendで自動再開）
+  };
+
+  recognition.onend = () => {
+    if (isRecording) {
+      try { recognition.start(); } catch (e) { /* 既に開始中などは無視 */ }
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (e) {
+    $('mic-error').classList.remove('hidden');
+    $('mic-error').classList.add('flex');
+    return;
+  }
+
+  isRecording = true;
+  $('btn-start').classList.add('hidden');
+  $('btn-stop').classList.remove('hidden');
+  $('rec-indicator').classList.remove('hidden');
+  $('rec-indicator').classList.add('flex');
+}
+
+function stopRecording() {
+  isRecording = false;
+  if (recognition) {
+    try { recognition.stop(); } catch (e) {}
+  }
+  $('btn-start').classList.remove('hidden');
+  $('btn-stop').classList.add('hidden');
+  $('rec-indicator').classList.add('hidden');
+  $('rec-indicator').classList.remove('flex');
+}
+
+function renderTranscript(interim) {
+  const box = $('transcript-box');
+  box.textContent = transcript + (interim ? interim : '');
+  box.scrollTop = box.scrollHeight;
+  $('transcript-empty').classList.toggle('hidden', (transcript + interim).length > 0);
+}
+
+function clearTranscript() {
+  transcript = '';
+  renderTranscript('');
+  $('summary-result').classList.add('hidden');
+}
+
+async function summarize() {
+  const apiKey = $('api-key').value.trim();
+  if (!apiKey) {
+    $('api-key-error').classList.remove('hidden');
+    $('api-key-error').classList.add('flex');
+    return;
+  }
+  if (!transcript.trim()) {
+    $('summarize-error-text').textContent = 'まだ文字起こしがありません。録音してから押してください。';
+    $('summarize-error').classList.remove('hidden');
+    $('summarize-error').classList.add('flex');
+    return;
+  }
+  $('summarize-error').classList.add('hidden');
+  $('summarize-loading').classList.remove('hidden');
+  $('summary-result').classList.add('hidden');
+  $('btn-summarize').disabled = true;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: SUMMARY_MODEL,
+        max_tokens: 1024,
+        messages: [{ role: 'user', content: SUMMARY_PROMPT_HEAD + transcript }]
+      })
+    });
+
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      const msg = body?.error?.message || `エラー（${res.status}）`;
+      throw new Error(res.status === 401
+        ? 'APIキーが正しくないか、無効になっています（例：sk-ant-で始まるキーを確認してください）'
+        : msg);
+    }
+
+    const data = await res.json();
+    const text = (data.content || []).map(b => b.text || '').join('\n').trim();
+    $('summary-text').textContent = text || '(要約結果が空でした)';
+    $('summary-result').classList.remove('hidden');
+    $('copy-done').classList.add('hidden');
+  } catch (e) {
+    $('summarize-error-text').textContent = e.message || '要約に失敗しました。時間をおいて再度お試しください。';
+    $('summarize-error').classList.remove('hidden');
+    $('summarize-error').classList.add('flex');
+  } finally {
+    $('summarize-loading').classList.add('hidden');
+    $('btn-summarize').disabled = false;
+  }
+}
+
+function copySummary() {
+  const text = $('summary-text').textContent;
+  const showDone = () => {
+    $('copy-done').textContent = '✅ コピーしました。オフ会の案内やチャットに貼り付けてください。';
+    $('copy-done').classList.remove('hidden');
+  };
+  const showFailed = () => {
+    $('copy-done').textContent = '⚠️ コピーできませんでした。上の枠内の文章を選択して手動でコピーしてください。';
+    $('copy-done').classList.remove('hidden');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showDone).catch(showFailed);
+  } else {
+    showFailed();
+  }
+}
+
+function downloadSummary() {
+  const text = $('summary-text').textContent;
+  const blob = new Blob([text], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'オフ会_今日の学び.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+$('api-key').addEventListener('input', () => {
+  const value = $('api-key').value.trim();
+  if (value) {
+    $('api-key-error').classList.add('hidden');
+    $('api-key-error').classList.remove('flex');
+    localStorage.setItem(API_KEY_STORAGE, value);
+  } else {
+    localStorage.removeItem(API_KEY_STORAGE);
+  }
+});
+
+const savedKey = localStorage.getItem(API_KEY_STORAGE);
+if (savedKey) { $('api-key').value = savedKey; }
+
+checkSupport();
+</script>
+
+</body>
+</html>
